@@ -1,0 +1,14 @@
+{
+  "name": "college-bus-system",
+  "private": true,
+  "workspaces": ["apps/*", "packages/shared"],
+  "scripts": {
+    "dev:admin":       "npm -w apps/admin-portal run dev",
+    "dev:student":     "npm -w apps/student-portal run dev",
+    "dev:gate":        "npm -w apps/gate-portal run dev",
+    "dev:driver":      "npm -w apps/driver-app run start",
+    "db:migrate":      "supabase db push",
+    "functions:serve": "supabase functions serve",
+    "functions:deploy":"supabase functions deploy eta-notifier && supabase functions deploy telegram-auth"
+  }
+}

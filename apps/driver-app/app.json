@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Bus Driver",
+    "slug": "college-bus-driver",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f172a"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "edu.college.busdriver",
+      "infoPlist": {
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "This app tracks your bus location in the background so students know when the bus is arriving.",
+        "NSLocationWhenInUseUsageDescription": "This app needs your location to track the bus route.",
+        "NSCameraUsageDescription": "Required to scan the QR code on the bus dashboard to confirm your bus assignment.",
+        "UIBackgroundModes": ["location", "fetch"]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f172a"
+      },
+      "package": "edu.college.busdriver",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "CAMERA",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Bus Driver to use your location for tracking.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "expo-task-manager",
+      "expo-background-fetch",
+      ["expo-barcode-scanner", { "cameraPermission": "Allow Bus Driver to access camera to scan QR codes." }]
+    ],
+    "extra": {
+      "supabaseUrl":  "https://jckcretytamahlgcsmxh.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impja2NyZXR5dGFtYWhsZ2NzbXhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5NjY2NTcsImV4cCI6MjA5MTU0MjY1N30.FD2YFHUOnVeDY-Qq4rzcPVHuiwedMpFnrcPF6kVtcqs"
+    }
+  }
+}

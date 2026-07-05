@@ -1,0 +1,106 @@
+import { useEffect, useRef } from 'react'
+import { MapContainer, TileLayer, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { differenceInMinutes } from 'date-fns'
+import supabase from '../../lib/supabase'
+import type { BusLocation } from '../../types'
+
+// Fix Leaflet default icon
+delete (L.Icon.Default.prototype as unknown as Record<string, unknown>)._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+})
+
+function markerColor(timestamp: string): string {
+  const mins = differenceInMinutes(new Date(), new Date(timestamp))
+  if (mins < 5) return '#22c55e'
+  if (mins < 15) return '#f59e0b'
+  return '#64748b'
+}
+
+function parseLoc(wkt: string): [number, number] {
+  const m = wkt.match(/POINT\(([\d.-]+)\s+([\d.-]+)\)/)
+  if (!m) return [9.9252, 78.1198]
+  return [parseFloat(m[2]), parseFloat(m[1])] // lat, lng
+}
+
+function BusMarkers() {
+  const map = useMap()
+  const markers = useRef<Map<number, L.CircleMarker>>(new Map())
+
+  const updateMarker = (loc: BusLocation) => {
+    const latlng = parseLoc(loc.location)
+    const color  = markerColor(loc.timestamp)
+    const existing = markers.current.get(loc.bus_number)
+
+    if (existing) {
+      existing.setLatLng(latlng)
+      existing.setStyle({ color, fillColor: color })
+      existing.getPopup()?.setContent(popupHtml(loc))
+    } else {
+      const marker = L.circleMarker(latlng, {
+        radius: 12, color, fillColor: color,
+        fillOpacity: 0.85, weight: 2,
+      }).bindPopup(popupHtml(loc)).addTo(map)
+      markers.current.set(loc.bus_number, marker)
+    }
+  }
+
+  useEffect(() => {
+    // Fetch latest location per bus on mount
+    supabase
+      .from('bus_locations')
+      .select('*')
+      .order('timestamp', { ascending: false })
+      .then(({ data }) => {
+        const seen = new Set<number>()
+        for (const loc of data ?? []) {
+          if (!seen.has(loc.bus_number)) {
+            seen.add(loc.bus_number)
+            updateMarker(loc as BusLocation)
+          }
+        }
+      })
+
+    // Subscribe to new locations
+    const channel = supabase
+      .channel('bus-map-locations')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bus_locations' },
+        (payload) => updateMarker(payload.new as BusLocation))
+      .subscribe()
+
+    return () => { channel.unsubscribe() }
+  }, [map])
+
+  return null
+}
+
+function popupHtml(loc: BusLocation): string {
+  const mins = differenceInMinutes(new Date(), new Date(loc.timestamp))
+  return `
+    <div style="font-size:13px;line-height:1.6">
+      <strong>Bus ${loc.bus_number}</strong><br/>
+      Speed: ${loc.speed ? Math.round(loc.speed) + ' km/h' : 'N/A'}<br/>
+      Last seen: ${mins < 1 ? 'just now' : mins + ' min ago'}
+    </div>`
+}
+
+export default function LiveBusMap() {
+  return (
+    <MapContainer
+      center={[9.9252, 78.1198]}
+      zoom={13}
+      style={{ height: '450px', width: '100%', borderRadius: '8px' }}
+      className="z-0"
+    >
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; OpenStreetMap contributors'
+      />
+      <BusMarkers />
+    </MapContainer>
+  )
+}

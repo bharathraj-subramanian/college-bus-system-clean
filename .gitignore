@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.local
+*.pyc
+__pycache__/
+.venv/
+*.db
+.supabase/
+.expo/
+ios/
+android/
