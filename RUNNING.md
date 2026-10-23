@@ -147,14 +147,16 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 Vite only exposes variables prefixed `VITE_`. Restart the dev server after
 editing — `.env` is read at startup, not on hot reload.
 
-**Driver app** reads from `apps/driver-app/app.json` → `expo.extra`, not `.env`:
+**Driver app** reads `apps/driver-app/.env` (copy from `.env.example`). Expo inlines
+`EXPO_PUBLIC_*` variables when Metro builds the bundle, so restart Metro after editing:
 
-```json
-"extra": {
-  "supabaseUrl": "https://YOUR_PROJECT_REF.supabase.co",
-  "supabaseAnonKey": "your-anon-key"
-}
+```bash
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
+
+For EAS cloud builds, set the same two variables in your EAS project environment, because
+the local `.env` is not uploaded.
 
 **Gate bridge** — `packages/gate-bridge/.env`:
 

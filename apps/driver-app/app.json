@@ -55,10 +55,6 @@
           "cameraPermission": "Allow Bus Driver to access camera to scan QR codes."
         }
       ]
-    ],
-    "extra": {
-      "supabaseUrl": "https://eqdvjiajzzzlvqwprogm.supabase.co",
-      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVxZHZqaWFqenp6bHZxd3Byb2dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NDY1MDcsImV4cCI6MjEwMjIyMjUwN30.E0PpnMP2xtsKi1RXFFNWE9AQDMM4ywogTmP-_rNGivs"
-    }
+    ]
   }
 }

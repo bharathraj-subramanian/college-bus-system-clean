@@ -2,13 +2,13 @@
 import 'react-native-url-polyfill/auto'
 import { createClient } from '@supabase/supabase-js'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import Constants from 'expo-constants'
 
-const supabaseUrl  = Constants.expoConfig?.extra?.supabaseUrl     as string
-const supabaseKey  = Constants.expoConfig?.extra?.supabaseAnonKey as string
+// Expo inlines these at build time. They must be written as literal process.env.EXPO_PUBLIC_* references.
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL
+const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
 
 if (!supabaseUrl || !supabaseKey) {
-  throw new Error('Supabase config missing from app.json extra fields')
+  throw new Error('Supabase config missing: set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY in apps/driver-app/.env')
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey, {

@@ -10,7 +10,6 @@ __pycache__/
 .expo/
 ios/
 android/
-.env.example
 
 # Supabase CLI link state (project reference, pooler URL)
 supabase/.temp/

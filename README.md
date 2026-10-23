@@ -149,12 +149,10 @@ SQLITE_PATH=./local_logs.db
 COLLEGE_GATE_ID=GATE_MAIN
 ```
 
-**Driver app** (`apps/driver-app/app.json` → `extra`):
-```json
-"extra": {
-  "supabaseUrl": "https://your-project-ref.supabase.co",
-  "supabaseAnonKey": "your-anon-key"
-}
+**Driver app** (`apps/driver-app/.env`, copy from `.env.example`):
+```
+EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
 **Edge Functions** (set via CLI — not in .env):
