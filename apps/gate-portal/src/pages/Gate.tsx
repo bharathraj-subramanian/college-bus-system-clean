@@ -28,20 +28,24 @@ function RFIDStatus() {
   }, [])
 
   return (
-    <div className={`rounded-2xl border-2 p-4 flex items-center gap-4 transition-all ${
-      online ? 'border-green-500 bg-green-500/10' : 'border-red-500 bg-red-500/10'
+    <div className={`luxe-panel p-5 flex items-center gap-5 transition-all ${
+      online ? 'border-jade-600/60' : 'border-garnet-600/70'
     } ${!online ? 'animate-pulse' : ''}`}>
-      {online
-        ? <Wifi size={28} className="text-green-400 flex-shrink-0"/>
-        : <WifiOff size={28} className="text-red-400 flex-shrink-0"/>}
+      <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 border ${
+        online ? 'border-jade-600/50 bg-jade-900/40' : 'border-garnet-600/50 bg-garnet-900/40'
+      }`}>
+        {online
+          ? <Wifi size={22} className="text-jade-300"/>
+          : <WifiOff size={22} className="text-garnet-300"/>}
+      </div>
       <div>
-        <div className={`font-bold text-xl ${online ? 'text-green-400' : 'text-red-400'}`}>
-          {online ? '● RFID ONLINE' : '● RFID OFFLINE'}
+        <div className={`font-display text-xl font-normal tracking-tight ${online ? 'text-jade-300' : 'text-garnet-300'}`}>
+          {online ? 'RFID Online' : 'RFID Offline'}
         </div>
-        <div className="text-sm text-gray-400">
+        <div className="text-sm text-platinum-600 mt-0.5">
           {lastPing
             ? (online
-                ? `Last ping: ${formatDistanceToNow(lastPing, { addSuffix: true })}`
+                ? `Last ping ${formatDistanceToNow(lastPing, { addSuffix: true })}`
                 : 'Manual logging required')
             : 'No heartbeat received — manual mode'}
         </div>
@@ -78,33 +82,40 @@ function ManualEntryPanel({ userId }: { userId: string }) {
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
 
   return (
-    <div className="bg-gray-800 rounded-2xl border border-gray-700 p-5 space-y-4">
-      <h2 className="font-bold text-lg text-gray-100">Manual Bus Entry</h2>
+    <div className="luxe-panel p-6 space-y-5">
+      <h2 className="luxe-eyebrow">Manual Bus Entry</h2>
 
       <div>
-        <label className="block text-sm text-gray-400 mb-1.5">Bus Number</label>
+        <label className="block text-sm text-platinum-500 mb-2">Bus Number</label>
         <select
           value={selectedBus ?? ''}
           onChange={e => setSelectedBus(e.target.value ? +e.target.value : null)}
-          className="w-full bg-gray-900 border border-gray-600 rounded-xl px-4 py-3 text-lg font-mono text-gray-100 outline-none focus:border-green-500 transition-colors"
+          className="luxe-input text-xl font-mono"
         >
           <option value="">Select bus…</option>
           {BUSES.map(n => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
 
+      {/* Direction stays jade/garnet — this is a safety-critical choice and must
+          stay instantly legible across the room. Selected state fills; unselected
+          is a hairline, so only one colour is ever loud at a time. */}
       <div className="grid grid-cols-2 gap-3">
         {(['IN', 'OUT'] as const).map(d => (
           <button
             key={d}
             onClick={() => setDirection(d)}
-            className={`py-4 rounded-xl font-bold text-lg border-2 transition-all ${
+            className={`py-5 rounded-xl font-display text-lg tracking-wide border transition-all duration-150 ${
               direction === d
-                ? d === 'IN' ? 'bg-green-500 border-green-400 text-gray-900' : 'bg-red-500 border-red-400 text-gray-900'
-                : d === 'IN' ? 'border-green-600 text-green-400 hover:bg-green-500/10' : 'border-red-600 text-red-400 hover:bg-red-500/10'
+                ? d === 'IN'
+                  ? 'bg-jade-500 border-jade-400 text-ink-900'
+                  : 'bg-garnet-500 border-garnet-400 text-ink-900'
+                : d === 'IN'
+                  ? 'border-jade-700 text-jade-300 hover:bg-jade-900/50 hover:border-jade-600'
+                  : 'border-garnet-700 text-garnet-300 hover:bg-garnet-900/50 hover:border-garnet-600'
             }`}
           >
-            {d === 'IN' ? '🟢 BUS IN' : '🔴 BUS OUT'}
+            {d === 'IN' ? 'Bus In' : 'Bus Out'}
           </button>
         ))}
       </div>
@@ -112,14 +123,14 @@ function ManualEntryPanel({ userId }: { userId: string }) {
       <button
         disabled={!selectedBus || !direction}
         onClick={handleLog}
-        className={`w-full py-4 rounded-xl font-bold text-lg transition-all ${
-          logState === 'success'              ? 'bg-green-500 text-gray-900' :
-          logState === 'error'                ? 'bg-red-500 text-white' :
-          (!selectedBus || !direction)        ? 'bg-gray-700 text-gray-500 cursor-not-allowed' :
-                                                'bg-amber-500 hover:bg-amber-400 text-gray-900'
+        className={`w-full py-4 rounded-xl font-display text-lg tracking-luxe uppercase transition-all duration-150 ${
+          logState === 'success'       ? 'bg-jade-500 text-ink-900' :
+          logState === 'error'         ? 'bg-garnet-500 text-platinum-50' :
+          (!selectedBus || !direction) ? 'bg-ink-600 text-platinum-700 cursor-not-allowed' :
+                                         'bg-gold-400 hover:bg-gold-300 text-ink-900'
         }`}
       >
-        {logState === 'success' ? '✓ Logged!' : logState === 'error' ? '✗ Error — Try Again' : 'LOG ENTRY'}
+        {logState === 'success' ? '✓ Logged' : logState === 'error' ? '✗ Try Again' : 'Log Entry'}
       </button>
     </div>
   )
@@ -143,45 +154,55 @@ function LiveLogFeed() {
   }, [])
 
   return (
-    <div className="bg-gray-800 rounded-2xl border border-gray-700 flex flex-col overflow-hidden h-full min-h-0">
-      <div className="px-5 py-4 border-b border-gray-700 flex-shrink-0 flex items-center justify-between">
+    <div className="luxe-panel flex flex-col overflow-hidden h-full min-h-0">
+      <div className="px-6 py-5 border-b border-ink-500 flex-shrink-0 flex items-center justify-between">
         <div>
-          <h2 className="font-bold text-lg">Live Feed</h2>
-          <p className="text-sm text-gray-400">{logs.length} recent entries</p>
+          <h2 className="luxe-eyebrow">Live Feed</h2>
+          <p className="text-sm text-platinum-600 mt-1">{logs.length} recent entries</p>
         </div>
-        <div className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"/>
+        <span className="flex items-center gap-2 text-[10px] uppercase tracking-luxe text-platinum-600">
+          <span className="w-1.5 h-1.5 rounded-full bg-jade-400 animate-pulse"/>
+          Live
+        </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto divide-y divide-gray-700/50">
+      <div className="flex-1 overflow-y-auto divide-y divide-ink-500/70">
         {logs.length === 0 && (
-          <div className="flex items-center justify-center h-32 text-gray-500 text-lg">
+          <div className="flex items-center justify-center h-32 text-platinum-700">
             No logs yet today
           </div>
         )}
         {logs.map((log, idx) => (
           <div
             key={log.id}
-            style={{ animation: idx === 0 ? 'slideIn 0.3s ease' : 'none' }}
-            className={`flex items-center gap-4 px-5 py-4 transition-colors ${
-              log.direction === 'IN' ? 'bg-green-500/5 hover:bg-green-500/10' : 'bg-red-500/5 hover:bg-red-500/10'
-            }`}
+            style={{ animation: idx === 0 ? 'slideIn 0.34s cubic-bezier(.2,.7,.3,1)' : 'none' }}
+            className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-ink-600/60 relative"
           >
-            <span className={`font-black text-2xl w-14 text-center flex-shrink-0 ${
-              log.direction === 'IN' ? 'text-green-400' : 'text-red-400'
+            {/* Direction as a coloured edge rather than a tinted row — keeps the
+                list calm while still scannable at a glance. */}
+            <span className={`absolute left-0 top-0 bottom-0 w-[3px] ${
+              log.direction === 'IN' ? 'bg-jade-500' : 'bg-garnet-500'
+            }`}/>
+            <span className={`font-display text-lg w-12 flex-shrink-0 tracking-wide ${
+              log.direction === 'IN' ? 'text-jade-300' : 'text-garnet-300'
             }`}>
               {log.direction}
             </span>
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-lg">Bus {log.bus_number}</div>
-              <span className={`text-xs px-2 py-0.5 rounded font-medium ${
-                log.method === 'RFID' ? 'bg-blue-500/20 text-blue-400' : 'bg-amber-500/20 text-amber-400'
+              <div className="text-platinum-200">
+                Bus <span className="font-mono text-gold-300 text-lg">{log.bus_number}</span>
+              </div>
+              <span className={`inline-block mt-1 text-[10px] uppercase tracking-luxe px-2 py-0.5 rounded border ${
+                log.method === 'RFID'
+                  ? 'bg-platinum-200/10 text-platinum-300 border-platinum-400/25'
+                  : 'bg-gold-400/12 text-gold-300 border-gold-500/30'
               }`}>
                 {log.method}
               </span>
             </div>
             <div className="text-right flex-shrink-0">
-              <div className="font-mono text-base text-gray-200">{format(new Date(log.timestamp), 'HH:mm:ss')}</div>
-              <div className="text-xs text-gray-500">{format(new Date(log.timestamp), 'dd MMM')}</div>
+              <div className="font-mono text-base text-platinum-200">{format(new Date(log.timestamp), 'HH:mm:ss')}</div>
+              <div className="text-xs text-platinum-700 mt-0.5">{format(new Date(log.timestamp), 'dd MMM')}</div>
             </div>
           </div>
         ))}
@@ -218,22 +239,27 @@ export default function Gate() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-950 overflow-hidden">
+    <div className="h-screen flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="bg-gray-900 border-b border-gray-800 px-6 py-3 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-4">
+      <header className="bg-ink-800 border-b border-ink-500 px-6 py-3.5 flex items-center justify-between flex-shrink-0">
+        <div className="flex items-center gap-3.5">
           <span className="text-2xl">🚧</span>
           <div>
-            <div className="font-bold text-gray-100">Gate Monitor</div>
-            <div className="text-xs text-gray-400">{email}</div>
+            <div className="font-display text-[15px] tracking-tight luxe-metal-text">Gate Monitor</div>
+            <div className="text-xs text-platinum-600 mt-0.5">{email}</div>
           </div>
         </div>
+
+        {/* The clock is the one place a large gold numeral earns its keep. */}
         <div className="text-center">
-          <div className="font-mono text-2xl font-bold text-amber-400">{format(time, 'HH:mm:ss')}</div>
-          <div className="text-xs text-gray-400">{format(time, 'EEEE, dd MMM yyyy')}</div>
+          <div className="font-mono text-[26px] font-light text-gold-300 tabular-nums leading-none">
+            {format(time, 'HH:mm:ss')}
+          </div>
+          <div className="luxe-eyebrow mt-1.5">{format(time, 'EEEE, dd MMM yyyy')}</div>
         </div>
-        <button onClick={handleLogout} className="flex items-center gap-2 text-gray-400 hover:text-red-400 transition-colors text-sm">
-          <LogOut size={16}/> Logout
+
+        <button onClick={handleLogout} className="flex items-center gap-2 text-platinum-600 hover:text-gold-300 transition-colors text-sm">
+          <LogOut size={16}/> Sign out
         </button>
       </header>
 

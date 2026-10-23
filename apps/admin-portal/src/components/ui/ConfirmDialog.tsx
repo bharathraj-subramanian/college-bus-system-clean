@@ -9,19 +9,19 @@ interface Props {
 export default function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel = 'Confirm', danger = false }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="bg-slate-800 rounded-xl border border-slate-700 shadow-2xl w-full max-w-sm p-6">
-        <p className="text-slate-200 mb-6 text-sm">{message}</p>
+      <div className="bg-ink-700 rounded-xl border border-ink-500 shadow-2xl w-full max-w-sm p-6">
+        <p className="text-platinum-200 mb-6 text-sm">{message}</p>
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-sm rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 transition-colors"
+            className="px-4 py-2 text-sm rounded-lg bg-ink-500 text-platinum-300 hover:bg-ink-400 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
             className={`px-4 py-2 text-sm rounded-lg font-medium transition-colors ${
-              danger ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-slate-900'
+              danger ? 'bg-garnet-600 hover:bg-garnet-500 text-white' : 'bg-gold-400 hover:bg-gold-300 text-ink-800'
             }`}
           >
             {confirmLabel}

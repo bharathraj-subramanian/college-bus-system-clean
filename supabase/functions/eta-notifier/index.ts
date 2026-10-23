@@ -26,14 +26,52 @@ interface ActiveBus {
   driver_id: string;
 }
 
+// Edge Functions run with a UTC clock, but bus_schedules.scheduled_arrival is a
+// bare `time` in college-local wall-clock. Comparing the two directly produced a
+// constant negative delay, so no penalty could ever exceed the threshold.
+const DEFAULT_TZ = "Asia/Kolkata";
+
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+};
+
+/** Wall-clock minutes-since-midnight and day-of-week in the given timezone. */
+function localClock(d: Date, tz: string): { minutes: number; dayOfWeek: number } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hour: "2-digit", minute: "2-digit",
+      weekday: "short", hour12: false,
+    }).formatToParts(d).map((p) => [p.type, p.value]),
+  );
+  // Some ICU builds emit "24" for midnight under hour12:false.
+  const hour = parseInt(parts.hour) % 24;
+  return {
+    minutes: hour * 60 + parseInt(parts.minute),
+    dayOfWeek: WEEKDAY_INDEX[parts.weekday] ?? d.getUTCDay(),
+  };
+}
+
+/** The UTC instant at which the current local day began in the given timezone. */
+function localDayStart(d: Date, tz: string): Date {
+  const asLocal = new Date(d.toLocaleString("en-US", { timeZone: tz }));
+  const asUtc   = new Date(d.toLocaleString("en-US", { timeZone: "UTC" }));
+  const offsetMs = asLocal.getTime() - asUtc.getTime();
+  const shifted = new Date(d.getTime() + offsetMs);
+  shifted.setUTCHours(0, 0, 0, 0);
+  return new Date(shifted.getTime() - offsetMs);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  // See telegram-auth: SUPABASE_SERVICE_KEY is never populated in production
+  // because the SUPABASE_ prefix is reserved by the CLI.
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_KEY")!,
+    (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+     Deno.env.get("SUPABASE_SERVICE_KEY"))!,
   );
 
   try {
@@ -46,6 +84,7 @@ Deno.serve(async (req: Request) => {
     const adminGroupId  = cfg["telegram_admin_group_id"];
     const cooldownMin   = parseInt(cfg["eta_alert_cooldown_minutes"] ?? "30");
     const penaltyThresh = parseInt(cfg["penalty_threshold_minutes"] ?? "5");
+    const tz            = cfg["timezone"] || DEFAULT_TZ;
 
     if (!botToken || botToken === "REPLACE_WITH_REAL_TOKEN") {
       console.warn("Telegram bot token not configured — skipping notifications");
@@ -55,42 +94,43 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── 2. Fetch active buses (location within last 3 minutes) ─────────────────
-    const { data: activeBuses, error: busErr } = await supabase.rpc("get_active_buses");
-    // Fallback: manual query if RPC not available
-    let buses: ActiveBus[] = activeBuses ?? [];
+    const { data: rawBuses, error: busErr } = await supabase
+      .from("bus_locations")
+      .select(`
+        bus_number,
+        location,
+        speed,
+        timestamp,
+        buses!inner(route_id, driver_id, drivers!inner(name, id))
+      `)
+      .gt("timestamp", new Date(Date.now() - 3 * 60 * 1000).toISOString())
+      .order("bus_number")
+      .order("timestamp", { ascending: false });
 
-    if (busErr || !activeBuses) {
-      const { data: rawBuses } = await supabase
-        .from("bus_locations")
-        .select(`
-          bus_number,
-          location,
-          speed,
-          timestamp,
-          buses!inner(route_id, driver_id, drivers!inner(name, id))
-        `)
-        .gt("timestamp", new Date(Date.now() - 3 * 60 * 1000).toISOString())
-        .order("bus_number")
-        .order("timestamp", { ascending: false });
+    if (busErr) {
+      console.error("Failed to fetch active buses:", busErr);
+      return new Response(JSON.stringify({ error: busErr.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-      // Deduplicate to latest per bus
-      const seen = new Set<number>();
-      buses = [];
-      for (const row of rawBuses ?? []) {
-        if (!seen.has(row.bus_number)) {
-          seen.add(row.bus_number);
-          const bus = row.buses as any;
-          const driver = bus?.drivers;
-          buses.push({
-            bus_number:  row.bus_number,
-            location:    row.location,
-            speed:       row.speed,
-            route_id:    bus?.route_id,
-            driver_name: driver?.name ?? "Unknown",
-            driver_id:   driver?.id,
-          });
-        }
-      }
+    // Deduplicate to latest reading per bus
+    const buses: ActiveBus[] = [];
+    const seen = new Set<number>();
+    for (const row of rawBuses ?? []) {
+      if (seen.has(row.bus_number)) continue;
+      seen.add(row.bus_number);
+      const bus = row.buses as any;
+      const driver = bus?.drivers;
+      buses.push({
+        bus_number:  row.bus_number,
+        location:    row.location,
+        speed:       row.speed,
+        route_id:    bus?.route_id,
+        driver_name: driver?.name ?? "Unknown",
+        driver_id:   driver?.id,
+      });
     }
 
     let processed = 0;
@@ -107,21 +147,17 @@ Deno.serve(async (req: Request) => {
 
       const stops: Stop[] = routeData?.stops ?? [];
       const now = new Date();
-      const dayOfWeek = now.getDay();
+      const { minutes: currentMinutes, dayOfWeek } = localClock(now, tz);
+
+      const busLat = extractLat(bus.location);
+      const busLng = extractLng(bus.location);
 
       for (const stop of stops) {
-        // ── 4. Distance calculation via PostGIS ──────────────────────────────
-        const { data: distData } = await supabase.rpc("calculate_distance_to_stop", {
-          bus_location: bus.location,
-          stop_lng: stop.lng,
-          stop_lat: stop.lat,
-        });
-
-        // Fallback: Haversine if RPC unavailable
-        let distanceMeters: number = distData ?? haversine(
-          extractLat(bus.location), extractLng(bus.location),
-          stop.lat, stop.lng,
-        );
+        // ── 4. Distance calculation ──────────────────────────────────────────
+        // Computed in-process. This used to call a calculate_distance_to_stop
+        // RPC that was never defined in any migration, so every stop of every
+        // bus paid a failing HTTP round-trip before falling back to this anyway.
+        const distanceMeters = haversine(busLat, busLng, stop.lat, stop.lng);
 
         const speedKmh = (bus.speed && bus.speed > 0) ? bus.speed : 30;
         const speedMs  = speedKmh / 3.6;
@@ -177,18 +213,18 @@ Deno.serve(async (req: Request) => {
             const scheduledParts = schedule.scheduled_arrival.split(":");
             const scheduledMinutes =
               parseInt(scheduledParts[0]) * 60 + parseInt(scheduledParts[1]);
-            const currentMinutes = now.getHours() * 60 + now.getMinutes();
-            const delayMinutes   = currentMinutes - scheduledMinutes;
+            // Both sides are now college-local wall-clock minutes.
+            const delayMinutes = currentMinutes - scheduledMinutes;
 
             if (delayMinutes > penaltyThresh) {
-              // Check for existing penalty today
-              const today = now.toISOString().split("T")[0];
+              // Check for an existing penalty earlier in the local day
+              const dayStart = localDayStart(now, tz).toISOString();
               const { data: existingPenalty } = await supabase
                 .from("penalties")
                 .select("id")
                 .eq("bus_number", bus.bus_number)
                 .eq("stop_name", stop.name)
-                .gte("created_at", `${today}T00:00:00Z`)
+                .gte("created_at", dayStart)
                 .limit(1)
                 .single();
 

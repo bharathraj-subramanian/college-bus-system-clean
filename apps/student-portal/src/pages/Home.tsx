@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MapContainer, TileLayer, Polyline, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -36,7 +36,9 @@ export default function Home() {
   const [routeName, setRouteName] = useState('')
   const [driverName,setDriverName]= useState('')
   const [todayLogs, setTodayLogs] = useState<BusLog[]>([])
-  const authClient = getAuthClient()
+  // Keyed on rollNo so the client (and its realtime socket) is built once per
+  // session instead of on every render.
+  const authClient = useMemo(() => getAuthClient(), [rollNo])
 
   useEffect(() => {
     if (!student?.bus_number) return
@@ -111,86 +113,115 @@ export default function Home() {
   const stopPos: [number,number] | null = myStop ? [myStop.lat, myStop.lng] : null
 
   return (
-    <div className="min-h-screen bg-slate-50 max-w-lg mx-auto">
+    <div className="min-h-screen max-w-lg mx-auto">
       {/* Header */}
-      <header className="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between sticky top-0 z-50">
+      <header className="bg-white/85 backdrop-blur border-b border-platinum-200 px-4 py-3.5 flex items-center justify-between sticky top-0 z-50">
         <div>
-          <div className="font-bold text-slate-800">Bus {student?.bus_number} — {routeName}</div>
-          <div className="text-xs text-slate-400">{student?.stop_name}</div>
+          <div className="font-display text-ink-900 tracking-tight">
+            Bus <span className="font-mono text-gold-500">{student?.bus_number}</span>
+            <span className="text-platinum-400 mx-1.5">·</span>
+            <span className="text-ink-700 text-[15px]">{routeName}</span>
+          </div>
+          <div className="luxe-eyebrow mt-0.5">{student?.stop_name}</div>
         </div>
-        <Link to="/profile" className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition-colors">
-          <User size={18} className="text-slate-600"/>
+        <Link to="/profile" className="p-2.5 rounded-full border border-platinum-300 bg-white hover:border-gold-400 transition-colors">
+          <User size={17} className="text-ink-700"/>
         </Link>
       </header>
 
-      {/* ETA Card */}
-      <div className={`mx-4 mt-4 rounded-2xl p-4 text-white ${
-        hasPassed           ? 'bg-slate-500' :
-        status === 'offline'? 'bg-slate-400' :
-        status === 'idle'   ? 'bg-amber-500' :
-                              'bg-sky-500'
-      }`}>
-        <div className="flex items-center gap-2 mb-1">
-          <Clock size={16}/>
-          <span className="text-sm font-medium opacity-90">
+      {/* ETA hero — the single obsidian surface on an ivory page. State is
+          carried by a small coloured dot and the label, so the panel itself
+          stays black and the gold numeral remains the focal point. */}
+      <div className="mx-4 mt-4 luxe-hero p-5">
+        <div className="flex items-center gap-2.5 mb-2 relative z-10">
+          <Clock size={14} className="text-gold-400"/>
+          <span className="luxe-eyebrow !text-platinum-400">
             {hasPassed ? 'Bus has passed your stop' :
-             status === 'offline' ? 'Bus not active (>10 min)' :
+             status === 'offline' ? 'Bus not active' :
              status === 'idle'    ? 'Bus is idle' : 'ETA to your stop'}
           </span>
+          <span className={`w-1.5 h-1.5 rounded-full ${
+            hasPassed            ? 'bg-platinum-500' :
+            status === 'offline' ? 'bg-platinum-600' :
+            status === 'idle'    ? 'bg-gold-400' :
+                                   'bg-jade-400 animate-pulse'
+          }`}/>
         </div>
+
         {!hasPassed && status !== 'offline' && etaMinutes !== null && (
-          <div className="text-4xl font-black">{etaMinutes} <span className="text-2xl font-semibold">min</span></div>
+          <div className="font-display text-[52px] leading-none font-light luxe-metal-text relative z-10 tabular-nums">
+            {etaMinutes}
+            <span className="text-xl font-normal text-platinum-400 ml-2 tracking-luxe uppercase">min</span>
+          </div>
         )}
+
         {busLoc && (
-          <div className="text-xs opacity-75 mt-1">
-            Speed: {busLoc.speed ? Math.round(busLoc.speed) + ' km/h' : 'N/A'} ·
+          <div className="text-[11px] text-platinum-500 mt-3 relative z-10">
+            {busLoc.speed ? Math.round(busLoc.speed) + ' km/h' : 'Speed —'}
+            <span className="mx-2 text-platinum-700">|</span>
             Updated {formatDistanceToNow(new Date(busLoc.timestamp), { addSuffix: true })}
           </div>
         )}
       </div>
 
       {/* Map */}
-      <div className="mx-4 mt-3 rounded-2xl overflow-hidden shadow-sm border border-slate-200">
+      <div className="mx-4 mt-3 rounded-2xl overflow-hidden shadow-ivory border border-platinum-200">
         <MapContainer center={mapCenter} zoom={13} style={{ height: '300px' }} className="z-0">
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
           {busPos && <PanToBus pos={busPos}/>}
-          {routePolyline.length > 1 && <Polyline positions={routePolyline} color="#0ea5e9" weight={3} opacity={0.7}/>}
+          {routePolyline.length > 1 && <Polyline positions={routePolyline} color="#D4AF37" weight={3} opacity={0.85}/>}
           {busPos  && <Marker position={busPos}  icon={BUS_ICON}/>}
           {stopPos && <Marker position={stopPos} icon={STOP_ICON}/>}
         </MapContainer>
       </div>
 
       {/* Bus Info Card */}
-      <div className="mx-4 mt-3 bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Bus size={16} className="text-sky-500"/>
-          <span className="font-semibold text-slate-700 text-sm">Bus Info</span>
+      <div className="mx-4 mt-3 luxe-card p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <Bus size={14} className="text-gold-500"/>
+          <span className="luxe-eyebrow">Bus Info</span>
         </div>
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div><span className="text-slate-400 block text-xs">Driver</span><span className="font-medium text-slate-700">{driverName || '—'}</span></div>
-          <div><span className="text-slate-400 block text-xs">Route</span><span className="font-medium text-slate-700">{routeName || '—'}</span></div>
-          <div><span className="text-slate-400 block text-xs">Bus Number</span><span className="font-bold text-sky-600">{student?.bus_number}</span></div>
-          <div><span className="text-slate-400 block text-xs">Your Stop</span><span className="font-medium text-slate-700">{student?.stop_name}</span></div>
+        <div className="grid grid-cols-2 gap-y-4 gap-x-3 text-sm">
+          <div>
+            <span className="luxe-eyebrow block mb-1">Driver</span>
+            <span className="text-ink-800">{driverName || '—'}</span>
+          </div>
+          <div>
+            <span className="luxe-eyebrow block mb-1">Route</span>
+            <span className="text-ink-800">{routeName || '—'}</span>
+          </div>
+          <div>
+            <span className="luxe-eyebrow block mb-1">Bus Number</span>
+            <span className="font-mono text-gold-500 text-base">{student?.bus_number}</span>
+          </div>
+          <div>
+            <span className="luxe-eyebrow block mb-1">Your Stop</span>
+            <span className="text-ink-800">{student?.stop_name}</span>
+          </div>
         </div>
       </div>
 
       {/* Today's Logs */}
-      <div className="mx-4 mt-3 mb-6 bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <MapPin size={16} className="text-sky-500"/>
-          <span className="font-semibold text-slate-700 text-sm">Today's Gate Activity</span>
+      <div className="mx-4 mt-3 mb-8 luxe-card p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <MapPin size={14} className="text-gold-500"/>
+          <span className="luxe-eyebrow">Today's Gate Activity</span>
         </div>
         {todayLogs.length === 0 ? (
-          <p className="text-slate-400 text-sm text-center py-4">No gate activity today</p>
+          <p className="text-platinum-600 text-sm text-center py-5">No gate activity today</p>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y divide-platinum-200">
             {todayLogs.map(log => (
-              <div key={log.id} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
-                <span className={`text-sm font-bold ${log.direction === 'IN' ? 'text-green-600' : 'text-red-500'}`}>
+              <div key={log.id} className="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
+                <span className={`text-[10px] uppercase tracking-luxe px-2 py-0.5 rounded border ${
+                  log.direction === 'IN'
+                    ? 'text-jade-600 border-jade-300 bg-jade-100/60'
+                    : 'text-garnet-600 border-garnet-300 bg-garnet-100/60'
+                }`}>
                   {log.direction}
                 </span>
-                <span className="text-xs text-slate-400">{log.method}</span>
-                <span className="text-sm font-mono text-slate-600">{format(new Date(log.timestamp), 'HH:mm')}</span>
+                <span className="luxe-eyebrow">{log.method}</span>
+                <span className="text-sm font-mono text-ink-700">{format(new Date(log.timestamp), 'HH:mm')}</span>
               </div>
             ))}
           </div>

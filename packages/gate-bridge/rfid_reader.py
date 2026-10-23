@@ -158,9 +158,17 @@ class RFIDReader:
     def _parse_xml_frame(self, xml_str: str) -> Optional[TagRead]:
         try:
             root = ET.fromstring(xml_str)
-            epc_el      = root.find("EPC") or root.find("epc")
-            antenna_el  = root.find("Antenna") or root.find("antenna") or root.find("AntennaID")
-            rssi_el     = root.find("RSSI") or root.find("rssi")
+            epc_el      = root.find("EPC")
+            if epc_el is None:
+                epc_el = root.find("epc")
+            antenna_el  = root.find("Antenna")
+            if antenna_el is None:
+                antenna_el = root.find("antenna")
+            if antenna_el is None:
+                antenna_el = root.find("AntennaID")
+            rssi_el     = root.find("RSSI")
+            if rssi_el is None:
+                rssi_el = root.find("rssi")
 
             epc = (epc_el.text or "").strip().upper() if epc_el is not None else ""
             if not epc:

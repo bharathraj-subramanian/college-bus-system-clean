@@ -11,10 +11,10 @@ interface Props {
 export default function Modal({ title, onClose, children, wide = false }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className={`bg-slate-800 rounded-xl border border-slate-700 shadow-2xl w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] flex flex-col`}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 flex-shrink-0">
-          <h2 className="text-slate-100 font-semibold text-base">{title}</h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-200 transition-colors">
+      <div className={`bg-ink-700 rounded-xl border border-ink-500 shadow-2xl w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] flex flex-col`}>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-ink-500 flex-shrink-0">
+          <h2 className="text-platinum-100 font-semibold text-base">{title}</h2>
+          <button onClick={onClose} className="text-platinum-500 hover:text-platinum-200 transition-colors">
             <X size={20} />
           </button>
         </div>

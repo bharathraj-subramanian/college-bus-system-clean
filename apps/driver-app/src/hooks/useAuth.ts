@@ -67,7 +67,9 @@ export function useBusAssignment(driverId: string | undefined) {
       .single()
 
     if (data) {
-      const routeName = (data.route as { name: string } | null)?.name ?? ''
+      // PostgREST types an embedded to-one relation as an array; at runtime
+      // supabase-js hands back a single object. Same cast the web portals use.
+      const routeName = (data.route as unknown as { name: string } | null)?.name ?? ''
       const a: BusAssignment = { busNumber: data.bus_number, routeName, driverId }
       setAssignment(a)
       await setAssignedBusNumber(data.bus_number)

@@ -3,8 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08080A" />
     <title>Bus Admin Portal</title>
+
+    <!-- Google's own typeface. Roboto is what Google ships across its products;
+         'Google Sans' is listed first in the CSS stack and is picked up on
+         systems that already have it (Chrome / Android). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+      /* Paint the obsidian ground before the bundle arrives, so there is no
+         white flash on load. */
+      html, body { background: #08080A; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

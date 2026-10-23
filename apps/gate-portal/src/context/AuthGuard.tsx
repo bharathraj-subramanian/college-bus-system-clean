@@ -15,7 +15,7 @@ export default function AuthGuard() {
     })()
     return () => { m = false }
   }, [])
-  if (status === 'loading') return <div className="min-h-screen bg-gray-900 flex items-center justify-center"><div className="w-10 h-10 border-2 border-gray-700 border-t-green-400 rounded-full animate-spin"/></div>
+  if (status === 'loading') return <div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border border-ink-400 border-t-gold-400 rounded-full animate-spin"/></div>
   if (status === 'denied') return <Navigate to="/login" replace/>
   return <Outlet/>
 }

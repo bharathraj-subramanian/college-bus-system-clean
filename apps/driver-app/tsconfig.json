@@ -3,6 +3,15 @@
   "compilerOptions": {
     "strict": true,
     "noUnusedLocals": false,
-    "noUnusedParameters": false
+    "noUnusedParameters": false,
+    // npm workspaces hoists @types/react@18 (from the Vite portals) to the repo
+    // root while this app needs @types/react@19 for React 19.2. Without pinning,
+    // two copies of ReactNode end up in play and every memo()'d component is
+    // rejected as an invalid JSX element type.
+    //
+    // Do NOT solve this with compilerOptions.paths: Expo's Metro resolver reads
+    // tsconfig paths, so mapping "react" here also redirects RUNTIME imports to
+    // @types/react and the bundle fails to resolve react at all.
+    "typeRoots": ["./node_modules/@types", "../../node_modules/@types"]
   }
 }

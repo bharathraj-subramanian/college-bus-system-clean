@@ -25,27 +25,43 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div className="text-5xl mb-3">🚧</div>
-          <h1 className="text-2xl font-bold">Gate Portal</h1>
-          <p className="text-gray-400 text-sm mt-1">Security personnel access</p>
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-[70px] h-[70px] rounded-full border border-gold-600/60 mb-6 relative">
+            <div className="absolute inset-[3px] rounded-full border border-ink-400/70" />
+            <span className="text-3xl relative">🚧</span>
+          </div>
+
+          <h1 className="font-display text-[30px] font-normal tracking-tight luxe-metal-text leading-none">
+            Gate Portal
+          </h1>
+
+          <div className="flex items-center justify-center gap-3 mt-5">
+            <span className="h-px w-12 bg-gold-line" />
+            <span className="luxe-eyebrow">Security Personnel</span>
+            <span className="h-px w-12 bg-gold-line" />
+          </div>
         </div>
-        <form onSubmit={handleSubmit} className="bg-gray-800 rounded-2xl border border-gray-700 p-6 space-y-4">
+
+        <form onSubmit={handleSubmit} className="luxe-panel p-8 space-y-5">
           {[{label:'Email',type:'email',val:email,set:setEmail,ph:'guard@college.edu'},
             {label:'Password',type:'password',val:password,set:setPassword,ph:'••••••••'}].map(({label,type,val,set,ph}) => (
             <div key={label}>
-              <label className="block text-sm text-gray-400 mb-1">{label}</label>
+              <label className="luxe-eyebrow block mb-2">{label}</label>
               <input type={type} value={val} onChange={e => set(e.target.value)} required placeholder={ph}
-                className="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2.5 text-base outline-none focus:border-green-500"/>
+                className="luxe-input text-base"/>
             </div>
           ))}
           <button type="submit" disabled={loading}
-            className="w-full bg-green-500 hover:bg-green-400 disabled:opacity-50 text-gray-900 font-bold py-3 rounded-lg text-base transition-colors">
+            className="luxe-btn-gold w-full py-3.5 text-base tracking-wide mt-1">
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
+
+        <p className="text-center text-xs text-platinum-700 mt-8 tracking-wide">
+          College Bus Automation &amp; Live Tracking
+        </p>
       </div>
     </div>
   )

@@ -1,4 +1,77 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body { background:#111827; color:#f9fafb; font-family:system-ui,-apple-system,sans-serif; font-size:18px; }
+
+/* Gate monitor: same obsidian/platinum/gold system as the admin portal, but
+   scaled up. This screen is read at a distance by someone standing at a barrier,
+   so the base size is larger and the status states are the loudest element. */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+body {
+  background-color: #08080A;
+  color: #E5E4E2;
+  font-family: 'Google Sans', 'Product Sans', Roboto, system-ui, sans-serif;
+  font-size: 18px;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(1000px 560px at 8% -10%, rgba(212,175,55,.06), transparent 60%),
+    radial-gradient(820px 480px at 98% 106%, rgba(229,228,226,.035), transparent 62%);
+}
+#root { position: relative; z-index: 1; }
+
+@layer components {
+  .luxe-panel {
+    @apply bg-ink-700 border border-ink-500 rounded-2xl shadow-luxe relative;
+  }
+  .luxe-panel::before {
+    content: '';
+    position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(229,228,226,.10) 22%, rgba(212,175,55,.22) 50%, rgba(229,228,226,.10) 78%, transparent);
+    border-radius: 1rem 1rem 0 0;
+  }
+
+  .luxe-eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-luxe text-platinum-600;
+  }
+
+  .luxe-btn-gold {
+    @apply bg-gold-400 text-ink-900 font-semibold rounded-xl
+           hover:bg-gold-300 active:bg-gold-500
+           disabled:opacity-40 disabled:cursor-not-allowed
+           transition-colors duration-150;
+  }
+
+  .luxe-input {
+    @apply w-full bg-ink-800 border border-ink-400 rounded-xl px-4 py-3
+           text-platinum-100 placeholder-platinum-700
+           outline-none transition-colors duration-150
+           focus:border-gold-500 focus:ring-1 focus:ring-gold-600/40;
+  }
+
+  .luxe-metal-text {
+    background: linear-gradient(135deg,#755D18 0%,#D4AF37 38%,#F6EBC8 52%,#D4AF37 66%,#9C7C21 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+::selection { background: rgba(212,175,55,.28); color: #FCFCFB; }
+
+* { scrollbar-width: thin; scrollbar-color: #2F2F37 transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #2F2F37;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #4F4F4C; background-clip: content-box; }

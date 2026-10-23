@@ -36,13 +36,20 @@ class LocalDB:
         logger.debug(f"SQLite initialised at {self._path}")
 
     def insert_log(self, bus_number: int, direction: str, method: str = "RFID",
-                   timestamp: Optional[str] = None) -> None:
+                   timestamp: Optional[str] = None) -> tuple[int, str]:
+        """Insert an unsynced log row.
+
+        Returns (rowid, timestamp). The caller must pass the rowid to
+        mark_synced() once the row reaches Supabase, and should reuse the
+        returned timestamp so the local and remote rows agree.
+        """
         ts = timestamp or datetime.now(timezone.utc).isoformat()
         with self._connect() as conn:
-            conn.execute(
+            cur = conn.execute(
                 "INSERT INTO bus_logs (bus_number, direction, method, timestamp) VALUES (?,?,?,?)",
                 (bus_number, direction, method, ts),
             )
+            return int(cur.lastrowid), ts
 
     def get_unsynced_logs(self, limit: int = 100) -> list[dict]:
         with self._connect() as conn:
@@ -60,7 +67,11 @@ class LocalDB:
         rows = self.get_unsynced_logs()
         success = fail = 0
         for row in rows:
-            ok = client.log_entry(row["bus_number"], row["direction"], row["method"])
+            # Replay the ORIGINAL event time, not the sync time — otherwise logs
+            # buffered during an outage all land with the same wrong timestamp.
+            ok = client.log_entry(
+                row["bus_number"], row["direction"], row["method"], row["timestamp"]
+            )
             if ok:
                 self.mark_synced(row["id"])
                 success += 1

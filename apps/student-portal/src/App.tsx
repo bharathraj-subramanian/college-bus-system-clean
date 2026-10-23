@@ -14,7 +14,21 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <Toaster position="top-center" toastOptions={{ style: { background:'#0f172a', color:'#f8fafc' } }}/>
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          style: {
+            background: '#08080A',
+            color: '#E5E4E2',
+            borderRadius: '12px',
+            fontSize: '14px',
+            fontFamily: "'Google Sans', Roboto, system-ui, sans-serif",
+            boxShadow: '0 10px 30px -12px rgba(19,19,23,.45)',
+          },
+          success: { iconTheme: { primary: '#D4AF37', secondary: '#08080A' } },
+          error:   { iconTheme: { primary: '#C4726B', secondary: '#08080A' } },
+        }}
+      />
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login/>}/>

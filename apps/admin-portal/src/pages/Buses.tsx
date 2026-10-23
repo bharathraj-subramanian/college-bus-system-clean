@@ -77,35 +77,35 @@ export default function Buses() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-100">Buses</h1>
-        <button onClick={openAdd} className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium px-4 py-2 rounded-lg text-sm transition-colors">
+        <h1 className="text-xl font-bold text-platinum-100">Buses</h1>
+        <button onClick={openAdd} className="flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-ink-800 font-medium px-4 py-2 rounded-lg text-sm transition-colors">
           <Plus size={16} /> Add Bus
         </button>
       </div>
 
-      <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+      <div className="bg-ink-700 rounded-xl border border-ink-500 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900/60">
+          <thead className="bg-ink-800/60">
             <tr>
               {['Bus #','Driver','Route','RFID EPC','Last Exit','Actions'].map(h => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-slate-400">{h}</th>
+                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-platinum-500">{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-700">
+          <tbody className="divide-y divide-ink-500">
             {loading ? Array.from({length:5}).map((_,i) => <SkeletonRow key={i} cols={6}/>) :
               buses.map(b => (
-                <tr key={b.bus_number} className="hover:bg-slate-700/40 transition-colors">
-                  <td className="px-4 py-3 font-mono text-amber-400 font-medium">{b.bus_number}</td>
-                  <td className="px-4 py-3 text-slate-200">{(b.driver as Driver)?.name ?? <span className="text-slate-500 italic">Unassigned</span>}</td>
-                  <td className="px-4 py-3 text-slate-200">{(b.route as Route)?.name ?? <span className="text-slate-500 italic">None</span>}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-400">{b.rfid_epc ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-400 text-xs">{b.last_exit ? new Date(b.last_exit).toLocaleString() : '—'}</td>
+                <tr key={b.bus_number} className="hover:bg-ink-500/40 transition-colors">
+                  <td className="px-4 py-3 font-mono text-gold-300 font-medium">{b.bus_number}</td>
+                  <td className="px-4 py-3 text-platinum-200">{(b.driver as Driver)?.name ?? <span className="text-platinum-700 italic">Unassigned</span>}</td>
+                  <td className="px-4 py-3 text-platinum-200">{(b.route as Route)?.name ?? <span className="text-platinum-700 italic">None</span>}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-platinum-500">{b.rfid_epc ?? '—'}</td>
+                  <td className="px-4 py-3 text-platinum-500 text-xs">{b.last_exit ? new Date(b.last_exit).toLocaleString() : '—'}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <button onClick={() => setQrBus(b.bus_number)} className="p-1.5 text-slate-400 hover:text-blue-400 hover:bg-blue-400/10 rounded transition-colors"><QrCode size={14}/></button>
-                      <button onClick={() => openEdit(b)} className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 rounded transition-colors"><Pencil size={14}/></button>
-                      <button onClick={() => setDeletingId(b.bus_number)} className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded transition-colors"><Trash2 size={14}/></button>
+                      <button onClick={() => setQrBus(b.bus_number)} className="p-1.5 text-platinum-500 hover:text-platinum-400 hover:bg-platinum-400/10 rounded transition-colors"><QrCode size={14}/></button>
+                      <button onClick={() => openEdit(b)} className="p-1.5 text-platinum-500 hover:text-gold-300 hover:bg-gold-300/10 rounded transition-colors"><Pencil size={14}/></button>
+                      <button onClick={() => setDeletingId(b.bus_number)} className="p-1.5 text-platinum-500 hover:text-garnet-400 hover:bg-garnet-400/10 rounded transition-colors"><Trash2 size={14}/></button>
                     </div>
                   </td>
                 </tr>
@@ -120,38 +120,38 @@ export default function Buses() {
           <div className="space-y-4">
             {!editing && (
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Bus Number</label>
+                <label className="block text-xs text-platinum-500 mb-1">Bus Number</label>
                 <select value={form.bus_number} onChange={e => setForm(f => ({...f, bus_number: +e.target.value}))}
-                  className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100">
+                  className="w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm text-platinum-100">
                   {BUSES.map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
             )}
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Driver</label>
+              <label className="block text-xs text-platinum-500 mb-1">Driver</label>
               <select value={form.driver_id} onChange={e => setForm(f => ({...f, driver_id: e.target.value}))}
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100">
+                className="w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm text-platinum-100">
                 <option value="">— None —</option>
                 {drivers.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Route</label>
+              <label className="block text-xs text-platinum-500 mb-1">Route</label>
               <select value={form.route_id} onChange={e => setForm(f => ({...f, route_id: e.target.value}))}
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100">
+                className="w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm text-platinum-100">
                 <option value="">— None —</option>
                 {routes.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">RFID EPC</label>
+              <label className="block text-xs text-platinum-500 mb-1">RFID EPC</label>
               <input value={form.rfid_epc} onChange={e => setForm(f => ({...f, rfid_epc: e.target.value}))}
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono"
+                className="w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm text-platinum-100 font-mono"
                 placeholder="EPC hex string (uppercase)"/>
             </div>
             <div className="flex gap-3 justify-end pt-2">
-              <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600">Cancel</button>
-              <button onClick={handleSave} className="px-4 py-2 text-sm rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium">Save</button>
+              <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm rounded-lg bg-ink-500 text-platinum-300 hover:bg-ink-400">Cancel</button>
+              <button onClick={handleSave} className="px-4 py-2 text-sm rounded-lg bg-gold-400 hover:bg-gold-300 text-ink-800 font-medium">Save</button>
             </div>
           </div>
         </Modal>
@@ -171,8 +171,8 @@ export default function Buses() {
             <div className="bg-white p-4 rounded-xl">
               <QRCodeSVG ref={qrRef} value={String(qrBus)} size={220} level="M"/>
             </div>
-            <p className="text-slate-400 text-xs text-center">Drivers scan this QR code to confirm their bus assignment</p>
-            <button onClick={downloadQR} className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium rounded-lg text-sm">
+            <p className="text-platinum-500 text-xs text-center">Drivers scan this QR code to confirm their bus assignment</p>
+            <button onClick={downloadQR} className="px-4 py-2 bg-gold-400 hover:bg-gold-300 text-ink-800 font-medium rounded-lg text-sm">
               Download PNG
             </button>
           </div>

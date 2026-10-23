@@ -1,4 +1,93 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body { font-family: system-ui,-apple-system,sans-serif; background:#f8fafc; color:#0f172a; }
+
+/* Student portal is the light half of the same system: ivory ground instead of
+   obsidian, but the identical platinum and gold accents. A phone screen used
+   outdoors needs the brighter ground; the palette is otherwise unchanged. */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+body {
+  background-color: #F4F3F0;
+  color: #131317;
+  font-family: 'Google Sans', 'Product Sans', Roboto, system-ui, sans-serif;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(680px 420px at 50% -12%, rgba(212,175,55,.10), transparent 62%),
+    radial-gradient(560px 360px at 100% 100%, rgba(19,19,23,.045), transparent 60%);
+}
+#root { position: relative; z-index: 1; }
+
+@layer components {
+  /* On ivory the card is white with a platinum hairline — lift comes from the
+     shadow, not from a border colour. */
+  .luxe-card {
+    @apply bg-white border border-platinum-200 rounded-2xl shadow-ivory;
+  }
+
+  .luxe-eyebrow {
+    @apply text-[10px] font-medium uppercase tracking-luxe text-platinum-600;
+  }
+
+  /* The one large dark surface in the app: the hero ETA panel. Obsidian here
+     keeps the 60-30-10 balance honest on a light ground. */
+  .luxe-hero {
+    @apply rounded-2xl text-platinum-100 relative overflow-hidden;
+    background: linear-gradient(150deg, #131317 0%, #08080A 62%, #1A1A1F 100%);
+  }
+  .luxe-hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(520px 220px at 84% -30%, rgba(212,175,55,.20), transparent 66%);
+    pointer-events: none;
+  }
+
+  .luxe-btn-gold {
+    @apply bg-gold-400 text-ink-900 font-medium rounded-xl
+           hover:bg-gold-300 active:bg-gold-500
+           disabled:opacity-40 disabled:cursor-not-allowed
+           transition-colors duration-150;
+  }
+
+  .luxe-btn-ink {
+    @apply bg-ink-900 text-platinum-100 font-medium rounded-xl
+           hover:bg-ink-700 disabled:opacity-40
+           transition-colors duration-150;
+  }
+
+  .luxe-input {
+    @apply w-full bg-white border border-platinum-300 rounded-xl px-4 py-3
+           text-ink-900 placeholder-platinum-400
+           outline-none transition-colors duration-150
+           focus:border-gold-400 focus:ring-2 focus:ring-gold-200;
+  }
+
+  .luxe-metal-text {
+    background: linear-gradient(135deg,#755D18 0%,#D4AF37 38%,#BF9A2C 52%,#D4AF37 66%,#9C7C21 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+::selection { background: rgba(212,175,55,.30); color: #08080A; }
+
+* { scrollbar-width: thin; scrollbar-color: #D3D2CE transparent; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #D3D2CE;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.leaflet-container { background: #E5E4E2; }
+.leaflet-tile { filter: grayscale(.55) contrast(1.04); }

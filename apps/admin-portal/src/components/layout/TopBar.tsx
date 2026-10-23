@@ -19,16 +19,18 @@ export default function TopBar() {
   }
 
   return (
-    <header className="h-16 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-6 flex-shrink-0">
-      <span className="text-slate-400 text-sm">Admin Portal</span>
-      <div className="flex items-center gap-4">
-        <span className="text-slate-400 text-sm">{email}</span>
+    <header className="h-16 bg-ink-800 border-b border-ink-500 flex items-center justify-between px-6 flex-shrink-0">
+      <span className="luxe-eyebrow">Administration</span>
+
+      <div className="flex items-center gap-5">
+        <span className="text-platinum-400 text-sm">{email}</span>
+        <span className="h-4 w-px bg-ink-400" />
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 text-slate-400 hover:text-red-400 text-sm transition-colors"
+          className="flex items-center gap-2 text-platinum-600 hover:text-gold-300 text-sm transition-colors duration-150"
         >
-          <LogOut size={16} />
-          Logout
+          <LogOut size={15} />
+          Sign out
         </button>
       </div>
     </header>

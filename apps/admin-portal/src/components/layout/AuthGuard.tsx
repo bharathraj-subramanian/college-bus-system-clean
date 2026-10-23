@@ -32,7 +32,7 @@ export default function AuthGuard() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-ink-900 flex items-center justify-center">
         <LoadingSpinner />
       </div>
     )
@@ -40,7 +40,7 @@ export default function AuthGuard() {
   if (status === 'denied') return <Navigate to="/login" replace />
 
   return (
-    <div className="flex h-screen bg-slate-950 overflow-hidden">
+    <div className="flex h-screen bg-ink-900 overflow-hidden">
       <Sidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <TopBar />

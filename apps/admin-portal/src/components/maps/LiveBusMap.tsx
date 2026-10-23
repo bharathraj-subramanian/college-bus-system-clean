@@ -14,11 +14,13 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 })
 
+// Live buses are gold — they are the thing you are looking for on a muted
+// greyscale map. Staleness drains toward platinum, then to a dim graphite.
 function markerColor(timestamp: string): string {
   const mins = differenceInMinutes(new Date(), new Date(timestamp))
-  if (mins < 5) return '#22c55e'
-  if (mins < 15) return '#f59e0b'
-  return '#64748b'
+  if (mins < 5) return '#D4AF37'   // gold — reporting now
+  if (mins < 15) return '#B5B5B1'  // platinum — going quiet
+  return '#4F4F4C'                 // graphite — stale
 }
 
 function parseLoc(wkt: string): [number, number] {
@@ -81,10 +83,12 @@ function BusMarkers() {
 function popupHtml(loc: BusLocation): string {
   const mins = differenceInMinutes(new Date(), new Date(loc.timestamp))
   return `
-    <div style="font-size:13px;line-height:1.6">
-      <strong>Bus ${loc.bus_number}</strong><br/>
-      Speed: ${loc.speed ? Math.round(loc.speed) + ' km/h' : 'N/A'}<br/>
-      Last seen: ${mins < 1 ? 'just now' : mins + ' min ago'}
+    <div style="font-family:'Google Sans',Roboto,system-ui,sans-serif;font-size:12px;line-height:1.7;color:#E5E4E2">
+      <div style="font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#6F6F6B">Coach</div>
+      <div style="font-size:19px;font-weight:300;color:#D4AF37;font-family:'Roboto Mono',monospace">${loc.bus_number}</div>
+      <div style="height:1px;background:linear-gradient(90deg,rgba(212,175,55,.5),transparent);margin:7px 0"></div>
+      <div style="color:#94948F">Speed <span style="color:#E5E4E2">${loc.speed ? Math.round(loc.speed) + ' km/h' : '—'}</span></div>
+      <div style="color:#94948F">Seen <span style="color:#E5E4E2">${mins < 1 ? 'just now' : mins + ' min ago'}</span></div>
     </div>`
 }
 

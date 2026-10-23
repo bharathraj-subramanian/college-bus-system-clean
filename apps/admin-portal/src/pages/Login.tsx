@@ -35,37 +35,57 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div className="text-5xl mb-3">🚌</div>
-          <h1 className="text-2xl font-bold text-slate-100">Bus Admin Portal</h1>
-          <p className="text-slate-400 text-sm mt-1">Administrator access only</p>
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="w-full max-w-[26rem]">
+
+        {/* Crest — a thin gold ring is the whole logo. Restraint reads as
+            expensive; a filled gold badge would blow the 10% accent budget. */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border border-gold-600/60 mb-6 relative">
+            <div className="absolute inset-[3px] rounded-full border border-ink-400/70" />
+            <span className="text-2xl relative">🚌</span>
+          </div>
+
+          <h1 className="font-display text-[27px] font-normal tracking-tight luxe-metal-text leading-none">
+            Bus Admin Portal
+          </h1>
+
+          <div className="flex items-center justify-center gap-3 mt-5">
+            <span className="h-px w-10 bg-gold-line" />
+            <span className="luxe-eyebrow">Administrator Access</span>
+            <span className="h-px w-10 bg-gold-line" />
+          </div>
         </div>
-        <form onSubmit={handleSubmit} className="bg-slate-800 rounded-2xl border border-slate-700 p-6 space-y-4">
+
+        <form onSubmit={handleSubmit} className="luxe-panel p-7 space-y-5">
           <div>
-            <label className="block text-xs text-slate-400 mb-1.5 font-medium">Email</label>
+            <label className="luxe-eyebrow block mb-2">Email</label>
             <input
               type="email" value={email} onChange={e => setEmail(e.target.value)} required
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 transition-colors"
+              className="luxe-input"
               placeholder="admin@college.edu"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1.5 font-medium">Password</label>
+            <label className="luxe-eyebrow block mb-2">Password</label>
             <input
               type="password" value={password} onChange={e => setPassword(e.target.value)} required
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 transition-colors"
+              className="luxe-input"
               placeholder="••••••••"
             />
           </div>
+
           <button
             type="submit" disabled={loading}
-            className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-900 font-semibold py-2.5 rounded-lg transition-colors text-sm"
+            className="luxe-btn-gold w-full py-3 text-sm tracking-wide mt-1"
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
+
+        <p className="text-center text-[11px] text-platinum-700 mt-8 tracking-wide">
+          College Bus Automation &amp; Live Tracking
+        </p>
       </div>
     </div>
   )

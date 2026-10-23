@@ -85,23 +85,34 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 to-white flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div className="text-6xl mb-3">🚌</div>
-          <h1 className="text-2xl font-bold text-slate-800">Bus Tracker</h1>
-          <p className="text-slate-500 text-sm mt-1">Sign in to track your bus</p>
+        <div className="text-center mb-9">
+          <div className="inline-flex items-center justify-center w-[68px] h-[68px] rounded-full border border-gold-400/70 bg-white mb-6 relative shadow-ivory">
+            <div className="absolute inset-[3px] rounded-full border border-platinum-200" />
+            <span className="text-2xl relative">🚌</span>
+          </div>
+
+          <h1 className="font-display text-[26px] font-normal tracking-tight text-ink-900 leading-none">
+            Bus Tracker
+          </h1>
+
+          <div className="flex items-center justify-center gap-3 mt-4">
+            <span className="h-px w-9 bg-gold-line" />
+            <span className="luxe-eyebrow">Student Access</span>
+            <span className="h-px w-9 bg-gold-line" />
+          </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-6 space-y-5">
+        <div className="luxe-card p-7 space-y-5">
           {/* Roll number */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Roll Number</label>
+            <label className="luxe-eyebrow block mb-2">Roll Number</label>
             <input
               value={rollNo} onChange={e => setRollNo(e.target.value)}
               disabled={step === 'otp' || step === 'loading'}
               onKeyDown={e => e.key === 'Enter' && step === 'roll_no' && sendOTP()}
-              className="w-full border border-slate-200 rounded-xl px-4 py-3 text-base outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 disabled:bg-slate-50 disabled:text-slate-400 transition-all"
+              className="luxe-input text-base disabled:bg-platinum-100 disabled:text-platinum-500"
               placeholder="e.g. 42589"
             />
           </div>
@@ -109,7 +120,7 @@ export default function Login() {
           {/* OTP digits */}
           {step === 'otp' && (
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Enter OTP from Telegram</label>
+              <label className="luxe-eyebrow block mb-2.5">Enter OTP from Telegram</label>
               <div className="flex gap-2 justify-between" onPaste={handlePaste}>
                 {digits.map((d, i) => (
                   <input
@@ -120,44 +131,46 @@ export default function Login() {
                     onKeyDown={e => handleDigitKey(i, e)}
                     maxLength={1}
                     inputMode="numeric"
-                    className="w-11 h-14 text-center text-xl font-bold border-2 border-slate-200 rounded-xl outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition-all"
+                    className="w-11 h-14 text-center text-xl font-mono font-medium text-ink-900 bg-white border border-platinum-300 rounded-xl outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-200 transition-all"
                   />
                 ))}
               </div>
-              <p className="text-xs text-slate-400 mt-2 text-center">Check your Telegram for the 6-digit code</p>
+              <p className="text-xs text-platinum-600 mt-2.5 text-center">Check your Telegram for the 6-digit code</p>
             </div>
           )}
 
           {/* Actions */}
           {step === 'roll_no' && (
-            <button onClick={sendOTP}
-              className="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3 rounded-xl transition-colors">
+            <button onClick={sendOTP} className="luxe-btn-gold w-full py-3.5 tracking-wide">
               Send OTP via Telegram
             </button>
           )}
 
           {step === 'loading' && (
             <div className="flex justify-center py-2">
-              <div className="w-7 h-7 border-2 border-slate-200 border-t-sky-500 rounded-full animate-spin"/>
+              <div className="w-7 h-7 border border-platinum-300 border-t-gold-400 rounded-full animate-spin"/>
             </div>
           )}
 
           {step === 'otp' && (
             <div className="space-y-2">
-              <button onClick={verifyOTP}
-                className="w-full bg-sky-500 hover:bg-sky-400 text-white font-semibold py-3 rounded-xl transition-colors">
+              <button onClick={verifyOTP} className="luxe-btn-gold w-full py-3.5 tracking-wide">
                 Verify OTP
               </button>
               <button
                 onClick={() => { setDigits(['','','','','','']); sendOTP() }}
                 disabled={cooldown > 0}
-                className="w-full text-sm text-slate-500 hover:text-sky-500 disabled:text-slate-300 transition-colors py-1"
+                className="w-full text-sm text-platinum-600 hover:text-gold-500 disabled:text-platinum-400 transition-colors py-1.5"
               >
                 {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend OTP'}
               </button>
             </div>
           )}
         </div>
+
+        <p className="text-center text-[11px] text-platinum-600 mt-8 tracking-wide">
+          College Bus Automation &amp; Live Tracking
+        </p>
       </div>
     </div>
   )

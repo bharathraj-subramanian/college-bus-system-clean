@@ -6,6 +6,7 @@ for a server-side process running on the Raspberry Pi.
 import logging
 import socket
 import time
+from datetime import datetime, timezone
 from typing import Optional
 
 from supabase import create_client, Client
@@ -21,15 +22,24 @@ class SupabaseGateClient:
         self._client: Client = create_client(config.SUPABASE_URL, config.SUPABASE_SERVICE_KEY)
         logger.info("Supabase client initialised (service role)")
 
-    def log_entry(self, bus_number: int, direction: str, method: str = "RFID") -> bool:
-        """Insert a bus_log entry. Returns True on success."""
+    def log_entry(self, bus_number: int, direction: str, method: str = "RFID",
+                  timestamp: Optional[str] = None) -> bool:
+        """Insert a bus_log entry. Returns True on success.
+
+        timestamp is an ISO-8601 string for the moment the tag was read. Omit it
+        to let Postgres default to NOW() (only correct for live reads).
+        """
+        payload = {
+            "bus_number": bus_number,
+            "direction":  direction,
+            "method":     method,
+        }
+        if timestamp:
+            payload["timestamp"] = timestamp
+
         for attempt in range(1, config.MAX_SYNC_RETRY + 1):
             try:
-                self._client.table("bus_logs").insert({
-                    "bus_number": bus_number,
-                    "direction":  direction,
-                    "method":     method,
-                }).execute()
+                self._client.table("bus_logs").insert(payload).execute()
                 return True
             except Exception as e:
                 logger.warning(f"Supabase log_entry attempt {attempt}/{config.MAX_SYNC_RETRY} failed: {e}")
@@ -53,9 +63,13 @@ class SupabaseGateClient:
         """Upsert a heartbeat record for this gate."""
         try:
             ip = ip_address or self._get_local_ip()
+            # Must be a real ISO-8601 timestamp. Postgres accepts the special
+            # literal 'now' but NOT the string 'now()', which it tries to parse
+            # as a timestamp and rejects — that silently killed every heartbeat
+            # and left the gate portal permanently showing "RFID OFFLINE".
             self._client.table("gate_heartbeats").upsert({
                 "gate_id":    gate_id,
-                "last_ping":  "now()",
+                "last_ping":  datetime.now(timezone.utc).isoformat(),
                 "ip_address": ip,
             }, on_conflict="gate_id").execute()
             return True

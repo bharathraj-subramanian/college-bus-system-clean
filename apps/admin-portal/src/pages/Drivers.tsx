@@ -51,37 +51,37 @@ export default function Drivers() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-100">Drivers</h1>
-        <button onClick={openAdd} className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium px-4 py-2 rounded-lg text-sm transition-colors">
+        <h1 className="text-xl font-bold text-platinum-100">Drivers</h1>
+        <button onClick={openAdd} className="flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-ink-800 font-medium px-4 py-2 rounded-lg text-sm transition-colors">
           <Plus size={16} /> Add Driver
         </button>
       </div>
 
-      <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+      <div className="bg-ink-700 rounded-xl border border-ink-500 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900/60">
+          <thead className="bg-ink-800/60">
             <tr>
               {['Name','Phone','Auth Linked','Created','Actions'].map(h => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-slate-400">{h}</th>
+                <th key={h} className="px-4 py-3 text-left text-xs font-medium text-platinum-500">{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-700">
+          <tbody className="divide-y divide-ink-500">
             {loading ? Array.from({length:3}).map((_,i) => <SkeletonRow key={i} cols={5}/>) :
               drivers.map(d => (
-                <tr key={d.id} className="hover:bg-slate-700/40 transition-colors">
-                  <td className="px-4 py-3 text-slate-200 font-medium">{d.name}</td>
-                  <td className="px-4 py-3 text-slate-300 font-mono text-xs">{d.phone}</td>
+                <tr key={d.id} className="hover:bg-ink-500/40 transition-colors">
+                  <td className="px-4 py-3 text-platinum-200 font-medium">{d.name}</td>
+                  <td className="px-4 py-3 text-platinum-300 font-mono text-xs">{d.phone}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded ${d.auth_id ? 'bg-green-500/20 text-green-400' : 'bg-slate-600 text-slate-400'}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded ${d.auth_id ? 'bg-jade-500/20 text-jade-400' : 'bg-ink-400 text-platinum-500'}`}>
                       {d.auth_id ? 'Linked' : 'Pending login'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-400 text-xs">{new Date(d.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-3 text-platinum-500 text-xs">{new Date(d.created_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <button onClick={() => openEdit(d)} className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 rounded transition-colors"><Pencil size={14}/></button>
-                      <button onClick={() => setDeletingId(d.id)} className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded transition-colors"><Trash2 size={14}/></button>
+                      <button onClick={() => openEdit(d)} className="p-1.5 text-platinum-500 hover:text-gold-300 hover:bg-gold-300/10 rounded transition-colors"><Pencil size={14}/></button>
+                      <button onClick={() => setDeletingId(d.id)} className="p-1.5 text-platinum-500 hover:text-garnet-400 hover:bg-garnet-400/10 rounded transition-colors"><Trash2 size={14}/></button>
                     </div>
                   </td>
                 </tr>
@@ -96,15 +96,15 @@ export default function Drivers() {
           <div className="space-y-4">
             {[{label:'Full Name', key:'name', placeholder:'Murugan Selvam'},{label:'Phone (E.164)', key:'phone', placeholder:'+919876543210'}].map(({label,key,placeholder}) => (
               <div key={key}>
-                <label className="block text-xs text-slate-400 mb-1">{label}</label>
+                <label className="block text-xs text-platinum-500 mb-1">{label}</label>
                 <input value={form[key as keyof typeof form]} onChange={e => setForm(f => ({...f,[key]:e.target.value}))}
-                  className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100"
+                  className="w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm text-platinum-100"
                   placeholder={placeholder}/>
               </div>
             ))}
             <div className="flex gap-3 justify-end pt-2">
-              <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600">Cancel</button>
-              <button onClick={handleSave} className="px-4 py-2 text-sm rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium">Save</button>
+              <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm rounded-lg bg-ink-500 text-platinum-300 hover:bg-ink-400">Cancel</button>
+              <button onClick={handleSave} className="px-4 py-2 text-sm rounded-lg bg-gold-400 hover:bg-gold-300 text-ink-800 font-medium">Save</button>
             </div>
           </div>
         </Modal>

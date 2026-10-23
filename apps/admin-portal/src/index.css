@@ -2,12 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Ground: 60% obsidian ─────────────────────────────────────────────────── */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
 body {
-  background-color: #0f172a;
-  color: #f1f5f9;
-  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #08080A;
+  color: #E5E4E2;
+  font-family: 'Google Sans', 'Product Sans', Roboto, system-ui, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
 }
 
-.leaflet-container {
-  background: #1e293b;
+/* A single, very low-intensity gold pool behind the page. Reads as depth and
+   warmth rather than colour — the accent budget is spent on controls, not fills. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(212,175,55,.055), transparent 60%),
+    radial-gradient(760px 460px at 96% 104%, rgba(229,228,226,.035), transparent 62%);
+}
+#root { position: relative; z-index: 1; }
+
+@layer components {
+  /* Panel: the workhorse surface. Hairline top highlight suggests a milled edge. */
+  .luxe-panel {
+    @apply bg-ink-700 border border-ink-500 rounded-xl shadow-luxe relative;
+  }
+  .luxe-panel::before {
+    content: '';
+    position: absolute; inset: 0 0 auto 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(229,228,226,.10) 22%, rgba(212,175,55,.22) 50%, rgba(229,228,226,.10) 78%, transparent);
+    border-radius: .75rem .75rem 0 0;
+  }
+
+  /* Eyebrow label — letterspaced small caps, the cheapest luxury signal there is */
+  .luxe-eyebrow {
+    @apply text-[10px] font-medium uppercase tracking-luxe text-platinum-600;
+  }
+
+  .luxe-rule { @apply h-px w-full bg-gold-line; }
+
+  /* Gold only ever ~10%: primary action, active nav, focus. */
+  .luxe-btn-gold {
+    @apply bg-gold-400 text-ink-900 font-medium rounded-lg
+           hover:bg-gold-300 active:bg-gold-500
+           disabled:opacity-40 disabled:cursor-not-allowed
+           transition-colors duration-150;
+  }
+  .luxe-btn-ghost {
+    @apply bg-ink-600 text-platinum-300 font-medium rounded-lg border border-ink-400
+           hover:border-gold-600 hover:text-platinum-100
+           disabled:opacity-40 transition-colors duration-150;
+  }
+
+  .luxe-input {
+    @apply w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm
+           text-platinum-100 placeholder-platinum-700
+           outline-none transition-colors duration-150
+           focus:border-gold-500 focus:ring-1 focus:ring-gold-600/40;
+  }
+
+  .luxe-metal-text {
+    background: linear-gradient(135deg,#755D18 0%,#D4AF37 38%,#F6EBC8 52%,#D4AF37 66%,#9C7C21 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ── Chrome details ───────────────────────────────────────────────────────── */
+::selection { background: rgba(212,175,55,.28); color: #FCFCFB; }
+
+* { scrollbar-width: thin; scrollbar-color: #2F2F37 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #2F2F37;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: #4F4F4C; background-clip: content-box; }
+
+/* Map tiles are bright by default; mute them so the map sits inside the palette
+   instead of punching a hole in it. */
+.leaflet-container { background: #0D0D10; }
+.leaflet-tile { filter: grayscale(.85) brightness(.62) contrast(1.08); }
+.leaflet-control-attribution {
+  background: rgba(8,8,10,.78) !important;
+  color: #6F6F6B !important;
+  border: 1px solid #232329;
+}
+.leaflet-control-attribution a { color: #94948F !important; }
+.leaflet-bar a {
+  background: #131317 !important;
+  color: #E5E4E2 !important;
+  border-color: #232329 !important;
+}
+.leaflet-bar a:hover { background: #1A1A1F !important; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: #131317 !important;
+  color: #E5E4E2 !important;
+  border: 1px solid #2F2F37;
 }

@@ -17,7 +17,10 @@
         "NSLocationAlwaysAndWhenInUseUsageDescription": "This app tracks your bus location in the background so students know when the bus is arriving.",
         "NSLocationWhenInUseUsageDescription": "This app needs your location to track the bus route.",
         "NSCameraUsageDescription": "Required to scan the QR code on the bus dashboard to confirm your bus assignment.",
-        "UIBackgroundModes": ["location", "fetch"]
+        "UIBackgroundModes": [
+          "location",
+          "fetch"
+        ]
       }
     },
     "android": {
@@ -46,11 +49,16 @@
       ],
       "expo-task-manager",
       "expo-background-fetch",
-      ["expo-barcode-scanner", { "cameraPermission": "Allow Bus Driver to access camera to scan QR codes." }]
+      [
+        "expo-barcode-scanner",
+        {
+          "cameraPermission": "Allow Bus Driver to access camera to scan QR codes."
+        }
+      ]
     ],
     "extra": {
-      "supabaseUrl":  "https://jckcretytamahlgcsmxh.supabase.co",
-      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impja2NyZXR5dGFtYWhsZ2NzbXhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5NjY2NTcsImV4cCI6MjA5MTU0MjY1N30.FD2YFHUOnVeDY-Qq4rzcPVHuiwedMpFnrcPF6kVtcqs"
+      "supabaseUrl": "https://eqdvjiajzzzlvqwprogm.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVxZHZqaWFqenp6bHZxd3Byb2dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2NDY1MDcsImV4cCI6MjEwMjIyMjUwN30.E0PpnMP2xtsKi1RXFFNWE9AQDMM4ywogTmP-_rNGivs"
     }
   }
 }

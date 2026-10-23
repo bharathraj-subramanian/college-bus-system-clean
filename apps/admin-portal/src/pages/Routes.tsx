@@ -84,27 +84,27 @@ export default function Routes() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-slate-100">Routes</h1>
-        <button onClick={openAdd} className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-900 font-medium px-4 py-2 rounded-lg text-sm transition-colors">
+        <h1 className="text-xl font-bold text-platinum-100">Routes</h1>
+        <button onClick={openAdd} className="flex items-center gap-2 bg-gold-400 hover:bg-gold-300 text-ink-800 font-medium px-4 py-2 rounded-lg text-sm transition-colors">
           <Plus size={16}/> Add Route
         </button>
       </div>
 
-      <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+      <div className="bg-ink-700 rounded-xl border border-ink-500 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900/60">
-            <tr>{['Name','Stops','Actions'].map(h => <th key={h} className="px-4 py-3 text-left text-xs font-medium text-slate-400">{h}</th>)}</tr>
+          <thead className="bg-ink-800/60">
+            <tr>{['Name','Stops','Actions'].map(h => <th key={h} className="px-4 py-3 text-left text-xs font-medium text-platinum-500">{h}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-slate-700">
+          <tbody className="divide-y divide-ink-500">
             {loading ? Array.from({length:3}).map((_,i) => <SkeletonRow key={i} cols={3}/>) :
               routes.map(r => (
-                <tr key={r.id} className="hover:bg-slate-700/40">
-                  <td className="px-4 py-3 text-slate-200 font-medium">{r.name}</td>
-                  <td className="px-4 py-3 text-slate-400">{r.stops.length} stops</td>
+                <tr key={r.id} className="hover:bg-ink-500/40">
+                  <td className="px-4 py-3 text-platinum-200 font-medium">{r.name}</td>
+                  <td className="px-4 py-3 text-platinum-500">{r.stops.length} stops</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <button onClick={() => openEdit(r)} className="p-1.5 text-slate-400 hover:text-amber-400 hover:bg-amber-400/10 rounded"><Pencil size={14}/></button>
-                      <button onClick={() => setDeletingId(r.id)} className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-400/10 rounded"><Trash2 size={14}/></button>
+                      <button onClick={() => openEdit(r)} className="p-1.5 text-platinum-500 hover:text-gold-300 hover:bg-gold-300/10 rounded"><Pencil size={14}/></button>
+                      <button onClick={() => setDeletingId(r.id)} className="p-1.5 text-platinum-500 hover:text-garnet-400 hover:bg-garnet-400/10 rounded"><Trash2 size={14}/></button>
                     </div>
                   </td>
                 </tr>
@@ -118,33 +118,33 @@ export default function Routes() {
         <Modal title={editing ? 'Edit Route' : 'New Route'} onClose={() => setShowForm(false)} wide>
           <div className="space-y-4">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Route Name</label>
+              <label className="block text-xs text-platinum-500 mb-1">Route Name</label>
               <input value={name} onChange={e => setName(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100" placeholder="City Express"/>
+                className="w-full bg-ink-800 border border-ink-400 rounded-lg px-3 py-2 text-sm text-platinum-100" placeholder="City Express"/>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-300">Stops (drag to reorder)</span>
-              <button onClick={addStop} className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1"><Plus size={12}/>Add Stop</button>
+              <span className="text-xs font-medium text-platinum-300">Stops (drag to reorder)</span>
+              <button onClick={addStop} className="text-xs text-gold-300 hover:text-gold-200 flex items-center gap-1"><Plus size={12}/>Add Stop</button>
             </div>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {stops.map((stop, i) => (
                 <div key={i} draggable onDragStart={() => { dragIndex.current = i }} onDragOver={e => handleDragOver(e, i)}
-                  className="flex items-center gap-2 bg-slate-900 rounded-lg p-2">
-                  <GripVertical size={14} className="text-slate-500 cursor-grab flex-shrink-0"/>
+                  className="flex items-center gap-2 bg-ink-800 rounded-lg p-2">
+                  <GripVertical size={14} className="text-platinum-700 cursor-grab flex-shrink-0"/>
                   <input value={stop.name} onChange={e => updateStop(i,'name',e.target.value)}
-                    placeholder="Stop name" className="flex-1 bg-transparent text-sm text-slate-200 outline-none border-b border-slate-700 pb-0.5"/>
+                    placeholder="Stop name" className="flex-1 bg-transparent text-sm text-platinum-200 outline-none border-b border-ink-500 pb-0.5"/>
                   <input type="number" value={stop.lat} onChange={e => updateStop(i,'lat',e.target.value)}
-                    placeholder="Lat" className="w-24 bg-transparent text-xs text-slate-400 outline-none font-mono border-b border-slate-700 pb-0.5"/>
+                    placeholder="Lat" className="w-24 bg-transparent text-xs text-platinum-500 outline-none font-mono border-b border-ink-500 pb-0.5"/>
                   <input type="number" value={stop.lng} onChange={e => updateStop(i,'lng',e.target.value)}
-                    placeholder="Lng" className="w-24 bg-transparent text-xs text-slate-400 outline-none font-mono border-b border-slate-700 pb-0.5"/>
-                  <button onClick={() => removeStop(i)} className="text-slate-500 hover:text-red-400"><Trash2 size={12}/></button>
+                    placeholder="Lng" className="w-24 bg-transparent text-xs text-platinum-500 outline-none font-mono border-b border-ink-500 pb-0.5"/>
+                  <button onClick={() => removeStop(i)} className="text-platinum-700 hover:text-garnet-400"><Trash2 size={12}/></button>
                 </div>
               ))}
-              {stops.length === 0 && <p className="text-slate-500 text-xs text-center py-4">No stops added yet</p>}
+              {stops.length === 0 && <p className="text-platinum-700 text-xs text-center py-4">No stops added yet</p>}
             </div>
             {validPositions.length > 0 && (
               <div>
-                <label className="block text-xs text-slate-400 mb-1 flex items-center gap-1"><Map size={12}/>Route Preview</label>
+                <label className="block text-xs text-platinum-500 mb-1 flex items-center gap-1"><Map size={12}/>Route Preview</label>
                 <MapContainer center={validPositions[0]} zoom={13} style={{ height:'200px', borderRadius:'8px' }}>
                   <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
                   <FitBounds positions={validPositions}/>
@@ -158,8 +158,8 @@ export default function Routes() {
               </div>
             )}
             <div className="flex gap-3 justify-end pt-2">
-              <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm rounded-lg bg-slate-700 text-slate-300">Cancel</button>
-              <button onClick={handleSave} className="px-4 py-2 text-sm rounded-lg bg-amber-500 text-slate-900 font-medium">Save Route</button>
+              <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm rounded-lg bg-ink-500 text-platinum-300">Cancel</button>
+              <button onClick={handleSave} className="px-4 py-2 text-sm rounded-lg bg-gold-400 text-ink-800 font-medium">Save Route</button>
             </div>
           </div>
         </Modal>

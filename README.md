@@ -4,6 +4,12 @@ A full-stack platform that automates college bus gate entry/exit via UHF RFID, p
 
 Built for a real college in Madurai, Tamil Nadu — 23 buses, ~890 students.
 
+> **Just want to start it?** → **[EXECUTE.md](EXECUTE.md)** — copy-paste runbook for
+> the portals and the backend.
+>
+> **Setting it up from scratch?** → **[RUNNING.md](RUNNING.md)** — Supabase connection,
+> database push, environment variables, all five components.
+
 ---
 
 ## Architecture
@@ -79,9 +85,11 @@ supabase login
 supabase link --project-ref YOUR_PROJECT_REF
 supabase db push
 ```
-This runs both migrations:
+This runs all migrations:
 - `001_initial_schema.sql` — all tables, RLS, triggers
 - `002_real_data_seed.sql` — 23 buses, 23 drivers, 241 schedules, 890 students
+- `003_scoped_rls.sql` — replaces the blanket `authenticated` read policies with
+  role-scoped ones. Read it before pushing: it changes what students can see.
 
 ### 5. Create admin user
 Dashboard → Authentication → Users → Invite User → enter admin email.
@@ -159,6 +167,8 @@ supabase secrets set JWT_SECRET=your-jwt-secret-from-project-settings
 
 ## Running Locally
 
+Full walkthrough in **[RUNNING.md](RUNNING.md)**. Quick version — one terminal each:
+
 ```bash
 # Install all dependencies
 npm install
@@ -172,7 +182,7 @@ npm run dev:student
 # Gate portal (http://localhost:5175)
 npm run dev:gate
 
-# Driver app
+# Driver app — Metro on http://localhost:8081
 npm run dev:driver
 
 # Supabase Edge Functions locally
@@ -184,6 +194,12 @@ pip install -r requirements.txt --break-system-packages
 cp .env.example .env  # fill in your values
 python3 main.py
 ```
+
+Portal ports are pinned in each `vite.config.ts` with `strictPort`.
+
+**No RFID hardware?** `simulate_reader.py` stands in for the reader. Set
+`READER_HOST=127.0.0.1`, start the simulator *first*, then `main.py` — see
+[RUNNING.md §8](RUNNING.md#8-gate-bridge-rfid).
 
 ---
 
